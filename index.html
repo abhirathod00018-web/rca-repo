@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diabetes Progression Predictor</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+    .card { background: #1e293b; padding: 2rem; border-radius: 16px; width: 100%; max-width: 420px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+    h2 { margin-top: 0; color: #a78bfa; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    label { display: block; font-size: 0.85rem; color: #cbd5e1; }
+    input { width: 100%; padding: 0.5rem; margin-top: 0.2rem; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; box-sizing: border-box; }
+    button { width: 100%; margin-top: 1.25rem; padding: 0.75rem; border: none; border-radius: 8px; background: #a78bfa; color: #0f172a; font-weight: bold; cursor: pointer; font-size: 1rem; }
+    button:hover { background: #8b5cf6; color: #fff; }
+    #result { margin-top: 1.25rem; text-align: center; font-size: 1.2rem; font-weight: bold; color: #4ade80; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Diabetes Progression Predictor</h2>
+    <p style="font-size:0.8rem;color:#94a3b8;margin-top:-0.5rem;">Inputs are standardized values (typical range: -0.1 to +0.15).</p>
+    <div class="grid">
+      <label>Age <input type="number" id="age" value="0.02" step="0.01"></label>
+      <label>Sex <input type="number" id="sex" value="0.05" step="0.01"></label>
+      <label>BMI <input type="number" id="bmi" value="0.06" step="0.01"></label>
+      <label>BP <input type="number" id="bp" value="0.02" step="0.01"></label>
+      <label>S1 (TC) <input type="number" id="s1" value="-0.04" step="0.01"></label>
+      <label>S2 (LDL) <input type="number" id="s2" value="-0.03" step="0.01"></label>
+      <label>S3 (HDL) <input type="number" id="s3" value="-0.04" step="0.01"></label>
+      <label>S4 (TCH) <input type="number" id="s4" value="0.00" step="0.01"></label>
+      <label>S5 (LTG) <input type="number" id="s5" value="0.02" step="0.01"></label>
+      <label>S6 (GLU) <input type="number" id="s6" value="0.00" step="0.01"></label>
+    </div>
+    <button onclick="predict()">Predict Progression Score</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    // Replace with your live Render URL after deploying backend
+    const API_URL = "https://YOUR_RENDER_URL.onrender.com/predict";
+
+    async function predict() {
+      const resDiv = document.getElementById("result");
+      resDiv.innerText = "Calculating...";
+      const keys = ["age","sex","bmi","bp","s1","s2","s3","s4","s5","s6"];
+      const payload = {};
+      keys.forEach(k => payload[k] = Number(document.getElementById(k).value));
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        resDiv.innerText = `Predicted Score: ${data.predicted_progression}`;
+      } catch (e) {
+        resDiv.innerText = "Error connecting to API (check Render URL).";
+      }
+    }
+  </script>
+</body>
+</html>
